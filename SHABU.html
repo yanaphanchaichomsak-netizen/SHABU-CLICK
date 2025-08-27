@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHABU CLICK - Premium Shabu Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/add-to-calendar-button@2" async defer></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #000000; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; box-sizing: border-box; }
+        .container { background-color: #ffffff; border-radius: 15px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1); overflow: hidden; width: 100%; max-width: 800px; display: flex; flex-direction: column; }
+        .page { display: none; padding: 30px; }
+        .page.active { display: block; animation: fadeInUp 0.5s ease-in-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .btn { padding: 12px 25px; border-radius: 10px; font-weight: 600; transition: all 0.3s ease; cursor: pointer; text-align: center; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .btn-primary { background-color: #e53e3e; color: white; box-shadow: 0 4px 12px rgba(229, 62, 62, 0.3); }
+        .btn-primary:hover { background-color: #c53030; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(229, 62, 62, 0.4); }
+        .btn-secondary { background-color: #e2e8f0; color: #475569; }
+        .btn-secondary:hover { background-color: #cbd5e0; }
+        input, textarea, select { width: 100%; padding: 12px; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 1rem; outline: none; transition: all 0.3s ease; background-color: #f8fafc; }
+        input:focus, textarea:focus, select:focus { border-color: #e53e3e; box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2); background-color: #fff; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #1e293b; }
+        .header { color: white; text-align: center; position: relative; height: 250px; overflow: hidden; }
+        .header video { width: 100%; height: 100%; object-fit: fill; position: absolute; top: 0; left: 0; z-index: 1; }
+        .header-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to top, rgba(0,0,0,0.6), rgba(0,0,0,0.2)); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; padding: 20px; }
+        .header-overlay h1, .header-overlay p { text-shadow: 2px 2px 8px rgba(0,0,0,0.6); }
+        .header-auth-wrapper { position: absolute; top: 15px; right: 15px; z-index: 3; display: flex; align-items: center; gap: 15px; }
+        #user-greeting { color: white; font-weight: 500; text-shadow: 1px 1px 3px rgba(0,0,0,0.5); }
+        #history-link { cursor: pointer; text-decoration: underline; font-size: 0.9em; opacity: 0.8; transition: opacity 0.2s; }
+        #history-link:hover { opacity: 1; }
+        .message-box, .loading-overlay { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: #fff; padding: 25px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2); z-index: 1000; display: none; text-align: center; }
+        .loading-overlay { background: rgba(255, 255, 255, 0.8); width: 100vw; height: 100vh; display: none; justify-content: center; align-items: center; }
+        .message-box button { margin-top: 15px; padding: 8px 15px; background-color: #c53030; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        .spinner { border: 4px solid rgba(0, 0, 0, 0.1); border-left-color: #000000; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .summary-box { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 25px; margin-top: 20px; }
+        .summary-box p { margin-bottom: 12px; font-size: 1rem; color: #334155; }
+        .summary-box p strong { color: #1e293b; width: 120px; display: inline-block;}
+        .history-card { background-color: #f8fafc; border: 1px solid #e2e8f0; border-left: 5px solid #e53e3e; border-radius: 8px; padding: 15px; margin-bottom: 15px; display: grid; grid-template-columns: 1fr 2fr; gap: 15px; align-items: center;}
+        .history-card.past { border-left-color: #94a3b8; opacity: 0.8; }
+        .history-card-icon { font-size: 2rem; color: #e53e3e; text-align: center; }
+        .history-card.past .history-card-icon { color: #94a3b8; }
+        .history-card-details p { margin: 0; line-height: 1.6; }
+        #table-map-container { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 20px; display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; align-items: center; }
+        .table { width: 60px; height: 60px; display: flex; justify-content: center; align-items: center; font-weight: bold; border-radius: 8px; transition: all 0.25s ease; position: relative; animation: tableFadeIn 0.5s ease-in-out both; }
+        @keyframes tableFadeIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .table.available { background-color: #dcfce7; color: #166534; border: 2px solid #86efac; cursor: pointer; }
+        .table.available:hover { transform: scale(1.1); box-shadow: 0 4px 12px rgba(0,0,0,0.1); z-index: 10; }
+        .table.selected { background-color: #e53e3e; color: white; border: 2px solid #c53030; transform: scale(1.15); box-shadow: 0 5px 15px rgba(229, 62, 62, 0.5); cursor: pointer; z-index: 11;}
+        .table.unavailable { background-color: #e2e8f0; color: #94a3b8; border: 2px solid #cbd5e0; cursor: not-allowed; opacity: 0.8; }
+        .table.too-small { background-color: #fef2f2; color: #b91c1c; border: 2px dashed #fca5a5; cursor: not-allowed; opacity: 0.7; }
+        .table[data-tooltip]::after { content: attr(data-tooltip); position: absolute; bottom: 110%; left: 50%; transform: translateX(-50%); background-color: #1e293b; color: white; padding: 5px 10px; border-radius: 6px; font-size: 0.8rem; white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s; pointer-events: none; }
+        .table[data-tooltip]:hover::after { opacity: 1; visibility: visible; }
+        .table.private { border-radius: 15px; width: 135px; }
+        .legend { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-top: 15px; font-size: 0.875rem; }
+        .legend-item { display: flex; align-items: center; gap: 8px; }
+        .legend-color { width: 15px; height: 15px; border-radius: 4px; border: 1px solid rgba(0,0,0,0.1); }
+    
+        /* Styles for the new poster overlay */
+        #poster-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 1;
+            transition: opacity 0.5s ease-in-out;
+        }
+        #poster-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        #poster-image {
+            max-width: 90%;
+            max-height: 90%;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+        }
+        #close-poster-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            color: black;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+    <div id="poster-overlay">
+        <img id="poster-image" src="โปสเตอร์ชาบู.jpg" alt="Shabu Gallery Poster">
+        <button id="close-poster-btn">&times;</button>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <video autoplay muted loop playsinline poster="โปสเตอร์ชาบู.jpg">
+                <source src="Shabu Click (4).mp4" type="video/mp4"></source></video>
+            <div class="header-overlay">
+                
+               
+            </div>
+            <div class="header-auth-wrapper">
+                <span id="user-greeting" class="hidden"></span>
+                <button id="user-auth-btn" class="btn btn-secondary text-sm !py-2 !px-4">เข้าสู่ระบบ</button>
+                <button id="admin-auth-btn" class="btn btn-secondary text-sm !py-2 !px-4">Admin</button>
+            </div>
+        </div>
+
+        <div id="home-page" class="page active">
+            <div class="text-center py-10">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">ยินดีต้อนรับเข้าสู้เส้นทางของความอร่อย!</h2>
+                <p class="text-gray-600 mb-8 max-w-xl mx-auto">เราคัดสรรวัตถุดิบคุณภาพเยี่ยม น้ำซุปเข้มข้น และบริการที่เป็นเลิศ เพื่อมื้อพิเศษของคุณ</p>
+                <button id="book-now-btn" class="btn btn-primary text-lg"><i class="fa-solid fa-calendar-check"></i> จองโต๊ะตอนนี้!</button>
+            </div>
+        </div>
+        
+        <div id="login-page" class="page">
+            <div class="max-w-md mx-auto">
+                <h2 id="login-title" class="text-2xl font-bold text-gray-800 mb-6 text-center">เข้าสู่ระบบ</h2>
+                <form id="login-form" class="space-y-6">
+                    <div class="form-group"><label for="username">ชื่อผู้ใช้:</label><input type="text" id="username" required></div>
+                    <div class="form-group"><label for="password">รหัสผ่าน:</label><input type="password" id="password" required></div>
+                    <button type="submit" class="btn btn-primary w-full"><i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ</button>
+                </form>
+                <div id="login-extra-links" class="text-center mt-6">
+                    <button id="go-to-register-btn" class="text-sm text-gray-600 hover:text-red-600">ยังไม่มีบัญชี? สมัครสมาชิกที่นี่</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="register-page" class="page">
+            <div class="max-w-md mx-auto">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">สมัครสมาชิก</h2>
+                <form id="register-form" class="space-y-4">
+                    <div class="form-group"><label for="register-name">ชื่อ-นามสกุล:</label><input type="text" id="register-name" required></div>
+                    <div class="form-group"><label for="register-phone">เบอร์โทรศัพท์:</label><input type="tel" id="register-phone" required maxlength="10"></div>
+                    <div class="form-group"><label for="register-username">ชื่อผู้ใช้ (Username):</label><input type="text" id="register-username" required></div>
+                    <div class="form-group"><label for="register-password">รหัสผ่าน:</label><input type="password" id="register-password" required></div>
+                    <button type="submit" class="btn btn-primary w-full !mt-6"><i class="fa-solid fa-user-plus"></i> สมัครสมาชิก</button>
+                </form>
+                <div class="text-center mt-6">
+                    <button id="go-to-login-btn" class="text-sm text-gray-600 hover:text-red-600">มีบัญชีอยู่แล้ว? เข้าสู่ระบบ</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="booking-page" class="page">
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8"><div id="progress-bar" class="bg-red-600 h-2.5 rounded-full transition-all duration-500" style="width: 33%"></div></div>
+            <div id="step-1">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">ขั้นตอนที่ 1: เลือกวัน-เวลา และโต๊ะ</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div class="form-group"><label for="adults">จำนวนผู้ใหญ่:</label><input type="number" id="adults" min="1" value="2" required></div>
+                    <div class="form-group"><label for="children">จำนวนเด็ก:</label><input type="number" id="children" min="0" value="0"></div>
+                    <div class="form-group"><label for="booking-date">วันที่:</label><input type="date" id="booking-date" required></div>
+                    <div class="form-group"><label for="booking-time">เวลา:</label><select id="booking-time" required></select></div>
+                </div>
+                <div class="form-group mt-8">
+                    <label>เลือกโต๊ะที่ต้องการ:</label>
+                    <div id="table-map-container" class="my-4" style="min-height: 150px;"></div>
+                    <input type="hidden" id="selected-table" required>
+                    <div class="legend" id="legend-container"></div>
+                </div>
+                <div class="flex justify-between items-center mt-8">
+                    <button type="button" id="back-to-home-from-booking-btn" class="btn btn-secondary"><i class="fa-solid fa-house"></i> กลับหน้าแรก</button>
+                    <button type="button" id="go-to-step2-btn" class="btn btn-primary">ถัดไป <i class="fa-solid fa-arrow-right"></i></button>
+                </div>
+            </div>
+            <div id="step-2" style="display: none;">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">ขั้นตอนที่ 2: กรอกข้อมูลส่วนตัว</h2>
+                <div class="space-y-6">
+                    <div class="form-group"><label for="name">ชื่อ-นามสกุล:</label><input type="text" id="name" required></div>
+                    <div class="form-group"><label for="phone">เบอร์โทรศัพท์:</label><input type="tel" id="phone" required></div>
+                    <div class="form-group"><label for="email">อีเมล:</label><input type="email" id="email" placeholder="(ไม่บังคับ)"></div>
+                    <div class="form-group"><label for="special-requests">หมายเหตุ:</label><textarea id="special-requests" rows="3" placeholder="เช่น ขอโต๊ะริมหน้าต่าง, แพ้อาหารทะเล"></textarea></div>
+                </div>
+                <div class="flex justify-between items-center mt-8">
+                    <button type="button" id="back-to-step1-btn" class="btn btn-secondary"><i class="fa-solid fa-chevron-left"></i> ย้อนกลับ</button>
+                    <button type="button" id="go-to-summary-btn" class="btn btn-primary">ตรวจสอบข้อมูล <i class="fa-solid fa-magnifying-glass"></i></button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="summary-page" class="page">
+            <h2 class="text-2xl font-bold text-gray-800 mb-2 text-center">ขั้นตอนสุดท้าย: ตรวจสอบและยืนยันข้อมูล</h2>
+            <p class="text-center text-gray-500 mb-6">กรุณาตรวจสอบข้อมูลการจองของท่านให้ถูกต้องครบถ้วน</p>
+            <div class="summary-box">
+                <p><strong>ชื่อผู้จอง:</strong> <span id="summary-name"></span></p>
+                <p><strong>เบอร์โทรศัพท์:</strong> <span id="summary-phone"></span></p>
+                <p><strong>อีเมล:</strong> <span id="summary-email"></span></p>
+                <hr class="my-4">
+                <p><strong>โต๊ะหมายเลข:</strong> <span id="summary-table" class="font-bold text-red-600"></span></p>
+                <p><strong>วันที่:</strong> <span id="summary-date"></span></p>
+                <p><strong>เวลา:</strong> <span id="summary-time"></span></p>
+                <p><strong>จำนวนแขก:</strong> <span id="summary-guests"></span></p>
+                <hr class="my-4">
+                <p><strong>คำขอพิเศษ:</strong> <span id="summary-requests"></span></p>
+            </div>
+            <div class="flex justify-between items-center mt-8">
+                <button type="button" id="back-to-step2-btn" class="btn btn-secondary"><i class="fa-solid fa-pencil"></i> แก้ไขข้อมูล</button>
+                <button type="button" id="final-confirm-btn" class="btn btn-primary"><i class="fa-solid fa-check-double"></i> ยืนยันการจอง</button>
+            </div>
+        </div>
+
+        <div id="history-page" class="page">
+            <div class="flex justify-between items-center mb-6">
+                 <h2 class="text-2xl font-bold text-gray-800">ประวัติการจองของคุณ</h2>
+                 <button id="back-to-home-from-history-btn" class="btn btn-secondary"><i class="fa-solid fa-house"></i> กลับหน้าแรก</button>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">📅 การจองที่กำลังจะมาถึง</h3>
+                <div id="upcoming-bookings-container"></div>
+            </div>
+            <div class="mt-8">
+                <h3 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">✅ การจองที่ผ่านมาแล้ว</h3>
+                <div id="past-bookings-container"></div>
+            </div>
+        </div>
+
+        <div id="confirmation-page" class="page">
+            <div class="text-center py-10">
+                <div style="font-size: 4rem; color: #22c55e;" class="mb-4">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-green-600 mb-4">การจองของคุณสำเร็จแล้ว!</h2>
+                <p class="text-gray-700 mb-8">เราได้บันทึกการจองของท่านเรียบร้อยแล้ว ขอบคุณที่ใช้บริการครับ</p>
+                <div class="bg-gray-50 p-6 rounded-lg text-left shadow-inner mb-8 space-y-2">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">รายละเอียดการจอง:</h3>
+                    <p><strong>รหัสการจอง:</strong> <span id="conf-booking-id" class="text-red-600 font-medium"></span></p>
+                    <p><strong>ชื่อผู้จอง:</strong> <span id="conf-name"></span></p>
+                    <p><strong>หมายเลขโต๊ะ:</strong> <span id="conf-table-number" class="font-bold"></span></p>
+                    <p><strong>วันที่:</strong> <span id="conf-date"></span></p>
+                    <p><strong>เวลา:</strong> <span id="conf-time"></span></p>
+                    <p><strong>จำนวน:</strong> <span id="conf-guests"></span></p>
+                    <p><strong>เบอร์โทรศัพท์:</strong> <span id="conf-phone"></span></p>
+                    <p><strong>หมายเหตุ:</strong> <span id="conf-special-requests"></span></p>
+                </div>
+                <div class="mb-6" id="atcb-container"></div>
+                <button id="back-to-home-from-conf-btn" class="btn btn-primary">กลับสู่หน้าแรก</button>
+            </div>
+        </div>
+
+        <div id="admin-page" class="page">
+             <div class="py-5">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">ข้อมูลการจองทั้งหมด</h2>
+                <div class="flex justify-between items-center mb-4">
+                    <button id="back-to-home-from-admin-btn" class="btn btn-secondary"><i class="fa-solid fa-house"></i> กลับหน้าแรก</button>
+                    <button id="refresh-bookings-btn" class="btn btn-primary"><i class="fa-solid fa-rotate"></i> รีเฟรชข้อมูล</button>
+                </div>
+                <div class="overflow-x-auto"><table class="min-w-full bg-white rounded-lg shadow">
+                    <thead class="bg-gray-800 text-white"><tr>
+                        <th class="py-3 px-2 text-sm text-left">โต๊ะ</th><th class="py-3 px-2 text-sm text-left">ชื่อผู้จอง</th>
+                        <th class="py-3 px-2 text-sm text-left">เบอร์โทร</th><th class="py-3 px-2 text-sm text-left">วันที่</th>
+                        <th class="py-3 px-2 text-sm text-left">เวลา</th><th class="py-3 px-2 text-sm">ผู้ใหญ่</th>
+                        <th class="py-3 px-2 text-sm">เด็ก</th><th class="py-3 px-2 text-sm text-left">Username</th>
+                    </tr></thead>
+                    <tbody id="bookings-table-body" class="text-gray-700 text-sm"></tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="message-box" class="message-box"><p id="message-text"></p><button id="message-ok-btn">ตกลง</button></div>
+    <div id="loading-overlay" class="loading-overlay"><div class="spinner"></div></div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    // --- Poster Overlay Logic ---
+    const posterOverlay = document.getElementById('poster-overlay');
+    const closePosterBtn = document.getElementById('close-poster-btn');
+    closePosterBtn.addEventListener('click', () => {
+        posterOverlay.classList.add('hidden');
+    });
+
+    // --- UI Element References ---
+    const pages = {
+        home: document.getElementById('home-page'),
+        login: document.getElementById('login-page'),
+        register: document.getElementById('register-page'),
+        booking: document.getElementById('booking-page'),
+        summary: document.getElementById('summary-page'),
+        history: document.getElementById('history-page'),
+        confirmation: document.getElementById('confirmation-page'),
+        admin: document.getElementById('admin-page'),
+    };
+    const allPages = document.querySelectorAll('.page');
+    const userAuthBtn = document.getElementById('user-auth-btn');
+    const adminAuthBtn = document.getElementById('admin-auth-btn');
+    const userGreeting = document.getElementById('user-greeting');
+    const loginTitle = document.getElementById('login-title');
+    const loginExtraLinks = document.getElementById('login-extra-links');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const bookNowBtn = document.getElementById('book-now-btn');
+    const goToRegisterBtn = document.getElementById('go-to-register-btn');
+    const goToLoginBtn = document.getElementById('go-to-login-btn');
+    const step1 = document.getElementById('step-1');
+    const step2 = document.getElementById('step-2');
+    const progressBar = document.getElementById('progress-bar');
+    const goToStep2Btn = document.getElementById('go-to-step2-btn');
+    const backToStep1Btn = document.getElementById('back-to-step1-btn');
+    const goToSummaryBtn = document.getElementById('go-to-summary-btn');
+    const backToStep2Btn = document.getElementById('back-to-step2-btn');
+    const finalConfirmBtn = document.getElementById('final-confirm-btn');
+    const backToHomeFromHistoryBtn = document.getElementById('back-to-home-from-history-btn');
+    const backToHomeFromBookingBtn = document.getElementById('back-to-home-from-booking-btn');
+    const backToHomeFromConfBtn = document.getElementById('back-to-home-from-conf-btn');
+    const backToHomeFromAdminBtn = document.getElementById('back-to-home-from-admin-btn');
+    const refreshBookingsBtn = document.getElementById('refresh-bookings-btn');
+    const adultsInput = document.getElementById('adults');
+    const childrenInput = document.getElementById('children');
+    const dateInput = document.getElementById('booking-date');
+    const timeInput = document.getElementById('booking-time');
+    const tableMapContainer = document.getElementById('table-map-container');
+    const selectedTableInput = document.getElementById('selected-table');
+    const legendContainer = document.getElementById('legend-container');
+    
+    // --- Data ---
+    const tablesData = [
+        { id: 'T1', seats: 2 }, { id: 'T2', seats: 2 }, { id: 'T9', seats: 2 }, { id: 'T10', seats: 2 },
+        { id: 'T3', seats: 4 }, { id: 'T4', seats: 4 }, { id: 'T5', seats: 4 }, { id: 'T6', seats: 4 }, { id: 'T11', seats: 4 }, { id: 'T12', seats: 4 },
+        { id: 'T7', seats: 6 }, { id: 'T8', seats: 6 },
+        { id: 'P1', seats: 8, type: 'private' }, { id: 'T13', seats: 10 }, { id: 'P2', seats: 10, type: 'private' }, { id: 'P3', seats: 12, type: 'private' }
+    ];
+    const legendData = [
+        { color: '#dcfce7', text: 'ว่าง' },
+        { color: '#e53e3e', text: 'ที่คุณเลือก' },
+        { color: '#e2e8f0', text: 'ไม่ว่าง' },
+        { color: '#fef2f2', text: 'เล็กไป', border: '1px dashed #fca5a5' }
+    ];
+
+    // --- Utility Functions ---
+    function showPage(pageKey) { allPages.forEach(p => p.classList.remove('active')); if (pages[pageKey]) pages[pageKey].classList.add('active'); }
+    function showMessage(message) { const box = document.getElementById('message-box'); box.querySelector('p').textContent = message; box.style.display = 'block'; box.querySelector('button').onclick = () => { box.style.display = 'none'; }; }
+    function showLoading(show) { document.getElementById('loading-overlay').style.display = show ? 'flex' : 'none'; }
+    function getBookings() { try { return JSON.parse(localStorage.getItem('shabuBookings')) || []; } catch { return []; } }
+    function saveBooking(bookingData) { const bookings = getBookings(); bookings.push(bookingData); localStorage.setItem('shabuBookings', JSON.stringify(bookings)); }
+    function getUsers() { return JSON.parse(localStorage.getItem('shabuUsers')) || []; }
+    function saveUsers(users) { localStorage.setItem('shabuUsers', JSON.stringify(users)); }
+
+    // --- Authentication & UI ---
+    function updateUIForAuthState() {
+        const loggedInUser = sessionStorage.getItem('loggedInUser');
+        if (loggedInUser) {
+            const users = getUsers();
+            const currentUser = users.find(u => u.username === loggedInUser);
+            userGreeting.innerHTML = `สวัสดี, ${currentUser ? currentUser.name.split(' ')[0] : loggedInUser} <span id="history-link" class="cursor-pointer text-white/80 hover:text-white underline">(ดูประวัติการจอง)</span>`;
+            document.getElementById('history-link').addEventListener('click', () => { loadUserHistory(); showPage('history'); });
+            userGreeting.classList.remove('hidden');
+            userAuthBtn.innerHTML = '<i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ';
+            userAuthBtn.onclick = () => { sessionStorage.removeItem('loggedInUser'); updateUIForAuthState(); showPage('home'); };
+            adminAuthBtn.classList.add('hidden');
+        } else {
+            userGreeting.classList.add('hidden');
+            userGreeting.innerHTML = '';
+            userAuthBtn.innerHTML = '<i class="fa-solid fa-user"></i> เข้าสู่ระบบ / สมัคร';
+            userAuthBtn.onclick = () => { loginTitle.textContent = 'เข้าสู่ระบบลูกค้า'; loginExtraLinks.classList.remove('hidden'); showPage('login'); };
+            adminAuthBtn.classList.remove('hidden');
+        }
+    }
+    
+    // --- Event Listeners ---
+    adminAuthBtn.addEventListener('click', () => { loginTitle.textContent = 'เข้าสู่ระบบผู้ดูแล'; loginExtraLinks.classList.add('hidden'); showPage('login'); });
+    goToRegisterBtn.addEventListener('click', () => showPage('register'));
+    goToLoginBtn.addEventListener('click', () => { loginTitle.textContent = 'เข้าสู่ระบบลูกค้า'; loginExtraLinks.classList.remove('hidden'); showPage('login'); });
+    bookNowBtn.addEventListener('click', () => {
+        if (sessionStorage.getItem('loggedInUser')) {
+            resetBookingFlow();
+            showPage('booking');
+            renderTableMap();
+            const users = getUsers();
+            const currentUser = users.find(u => u.username === sessionStorage.getItem('loggedInUser'));
+            if (currentUser) { document.getElementById('name').value = currentUser.name; document.getElementById('phone').value = currentUser.phone; }
+        } else { showMessage('กรุณาเข้าสู่ระบบก่อนทำการจองโต๊ะ'); userAuthBtn.click(); }
+    });
+
+    // --- Form Handling ---
+    registerForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('register-name').value.trim();
+        const phone = document.getElementById('register-phone').value.replace(/[^0-9]/g, '').slice(0, 10);
+        const username = document.getElementById('register-username').value.trim();
+        const password = document.getElementById('register-password').value;
+        if (!name || !phone || !username || !password) { showMessage("กรุณากรอกข้อมูลให้ครบถ้วน"); return; }
+        if (phone.length !== 10) { showMessage("กรุณากรอกเบอร์โทรศัพท์ 10 หลัก"); return; }
+        const users = getUsers();
+        if (users.some(u => u.username === username)) { showMessage('ชื่อผู้ใช้นี้มีอยู่ในระบบแล้ว'); return; }
+        users.push({ name, phone, username, password });
+        saveUsers(users);
+        showMessage('สมัครสมาชิกสำเร็จ! กรุณาเข้าสู่ระบบ');
+        loginForm.reset(); document.getElementById('username').value = username; showPage('login');
+    });
+    loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        if (loginTitle.textContent.includes('ผู้ดูแล')) {
+            if (username === 'admin' && password === 'admin1234') { showPage('admin'); loadBookings(); } 
+            else { showMessage('ชื่อผู้ใช้หรือรหัสผ่านผู้ดูแลไม่ถูกต้อง'); }
+        } else {
+            const users = getUsers();
+            const foundUser = users.find(u => u.username === username && u.password === password);
+            if (foundUser) { sessionStorage.setItem('loggedInUser', username); updateUIForAuthState(); showPage('home'); } 
+            else { showMessage('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); }
+        }
+        loginForm.reset();
+    });
+
+    // --- Booking Flow Navigation ---
+    goToStep2Btn.addEventListener('click', () => { if (!selectedTableInput.value) { showMessage('กรุณาคลิกเพื่อเลือกโต๊ะที่ต้องการ'); return; } step1.style.display = 'none'; step2.style.display = 'block'; progressBar.style.width = '66%'; });
+    backToStep1Btn.addEventListener('click', () => { step2.style.display = 'none'; step1.style.display = 'block'; progressBar.style.width = '33%'; });
+    goToSummaryBtn.addEventListener('click', () => {
+        const name = document.getElementById('name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        if (!name || !phone) { showMessage('กรุณากรอกชื่อและเบอร์โทรศัพท์'); return; }
+        if (phone.length !== 10) { showMessage('กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก'); return; }
+        document.getElementById('summary-name').textContent = name;
+        document.getElementById('summary-phone').textContent = phone;
+        document.getElementById('summary-email').textContent = document.getElementById('email').value.trim() || '-';
+        document.getElementById('summary-table').textContent = selectedTableInput.value;
+        document.getElementById('summary-date').textContent = dateInput.value;
+        document.getElementById('summary-time').textContent = timeInput.value;
+        document.getElementById('summary-guests').textContent = `ผู้ใหญ่ ${adultsInput.value} คน, เด็ก ${childrenInput.value} คน`;
+        document.getElementById('summary-requests').textContent = document.getElementById('special-requests').value.trim() || '-';
+        showPage('summary'); progressBar.style.width = '100%';
+    });
+    backToStep2Btn.addEventListener('click', () => { showPage('booking'); step1.style.display = 'none'; step2.style.display = 'block'; progressBar.style.width = '66%'; });
+    
+    // --- Final Confirmation ---
+    finalConfirmBtn.addEventListener('click', () => {
+        showLoading(true);
+        setTimeout(() => {
+            const bookingData = {
+                bookingId: 'SC-' + Date.now().toString().slice(-6),
+                name: document.getElementById('name').value.trim(), phone: document.getElementById('phone').value.trim(),
+                email: document.getElementById('email').value.trim(), date: dateInput.value, time: timeInput.value,
+                adults: parseInt(adultsInput.value), children: parseInt(childrenInput.value),
+                tableNumber: selectedTableInput.value, specialRequests: document.getElementById('special-requests').value.trim(),
+                bookedBy: sessionStorage.getItem('loggedInUser'), timestamp: new Date().toISOString()
+            };
+            saveBooking(bookingData);
+            
+            // Populate final confirmation page
+            document.getElementById('conf-booking-id').textContent = bookingData.bookingId;
+            document.getElementById('conf-name').textContent = bookingData.name;
+            document.getElementById('conf-table-number').textContent = bookingData.tableNumber;
+            document.getElementById('conf-date').textContent = bookingData.date;
+            document.getElementById('conf-time').textContent = bookingData.time;
+            document.getElementById('conf-guests').textContent = `ผู้ใหญ่ ${bookingData.adults}, เด็ก ${bookingData.children}`;
+            document.getElementById('conf-phone').textContent = bookingData.phone;
+            document.getElementById('conf-special-requests').textContent = bookingData.specialRequests || '-';
+            
+            showLoading(false); // Move loading indicator hide before showing the page
+            showPage('confirmation'); // Show the page FIRST
+            
+            // Then, safely initialize the calendar button
+            try {
+                const atcb_container = document.getElementById('atcb-container');
+                atcb_container.innerHTML = '';
+                const startTimeParts = bookingData.time.split(':');
+                const endTimeHour = (parseInt(startTimeParts[0]) + 2) % 24;
+                const endTime = `${String(endTimeHour).padStart(2, '0')}:${startTimeParts[1]}`;
+                atcb_init({ name: `การจองโต๊ะ ${bookingData.tableNumber} ที่ Shabu Click`, description: `รหัสการจอง: ${bookingData.bookingId}`, startDate: bookingData.date, startTime: bookingData.time, endTime: endTime, timeZone: "Asia/Bangkok", location: "Shabu Click Restaurant", options: ["Apple", "Google", "iCal", "Outlook.com", "Yahoo"], buttonStyle: "round", trigger: "click", inline: true, listStyle: "modal", }, atcb_container);
+            } catch (e) {
+                console.error("Add to Calendar Button Error:", e);
+                // The page is already visible, so this error won't block it.
+            }
+        }, 500);
+    });
+
+    // --- History Page Logic ---
+    function loadUserHistory() {
+        const currentUser = sessionStorage.getItem('loggedInUser');
+        if (!currentUser) return;
+        const allBookings = getBookings().sort((a, b) => new Date(b.date) - new Date(a.date) || b.time.localeCompare(a.time));
+        const myBookings = allBookings.filter(b => b.bookedBy === currentUser);
+        const upcomingContainer = document.getElementById('upcoming-bookings-container');
+        const pastContainer = document.getElementById('past-bookings-container');
+        upcomingContainer.innerHTML = ''; pastContainer.innerHTML = '';
+        if (myBookings.length === 0) { upcomingContainer.innerHTML = '<p class="text-gray-500">คุณยังไม่มีการจอง</p>'; return; }
+        const now = new Date();
+        myBookings.forEach(booking => {
+            const bookingDateTime = new Date(`${booking.date}T${booking.time}`);
+            const isPast = bookingDateTime < now;
+            const cardHTML = `<div class="history-card ${isPast ? 'past' : ''}"><div class="history-card-icon"><i class="fa-solid ${isPast ? 'fa-circle-check' : 'fa-calendar-days'}"></i></div><div class="history-card-details"><p><strong>โต๊ะ:</strong> <span class="font-bold text-red-700">${booking.tableNumber}</span></p><p><strong>วันที่:</strong> ${booking.date} <strong>เวลา:</strong> ${booking.time}</p><p><strong>จำนวน:</strong> ผู้ใหญ่ ${booking.adults}, เด็ก ${booking.children}</p><p class="text-xs text-gray-500">รหัสการจอง: ${booking.bookingId}</p></div></div>`;
+            if (isPast) { pastContainer.innerHTML += cardHTML; } else { upcomingContainer.innerHTML += cardHTML; }
+        });
+        if (upcomingContainer.innerHTML === '') { upcomingContainer.innerHTML = '<p class="text-gray-500">คุณยังไม่มีการจองที่กำลังจะมาถึง</p>'; }
+        if (pastContainer.innerHTML === '') { pastContainer.innerHTML = '<p class="text-gray-500">คุณยังไม่มีการจองที่ผ่านมา</p>'; }
+    }
+
+    // --- Table Map Logic ---
+    function renderTableMap() {
+        const totalGuests = parseInt(adultsInput.value) + parseInt(childrenInput.value);
+        const bookedTables = getBookings().filter(b => b.date === dateInput.value && b.time === timeInput.value).map(b => b.tableNumber);
+        tableMapContainer.innerHTML = '';
+        tablesData.forEach((table) => {
+            const tableEl = document.createElement('div');
+            tableEl.textContent = table.id; tableEl.dataset.tableId = table.id; tableEl.classList.add('table');
+            tableEl.dataset.tooltip = `รองรับ ${table.seats} ท่าน`;
+            if (table.type === 'private') tableEl.classList.add('private');
+            if (bookedTables.includes(table.id)) { tableEl.classList.add('unavailable'); } 
+            else if (table.seats < totalGuests) { tableEl.classList.add('too-small'); } 
+            else { tableEl.classList.add('available'); }
+            tableMapContainer.appendChild(tableEl);
+        });
+        selectedTableInput.value = '';
+    }
+    tableMapContainer.addEventListener('click', (e) => {
+        const clickedTable = e.target.closest('.table.available');
+        if (!clickedTable) return;
+        const currentlySelected = tableMapContainer.querySelector('.table.selected');
+        if (currentlySelected) currentlySelected.classList.remove('selected');
+        clickedTable.classList.add('selected'); selectedTableInput.value = clickedTable.dataset.tableId;
+    });
+    
+    // --- Admin Page Logic ---
+    function loadBookings() {
+        const tableBody = document.getElementById('bookings-table-body');
+        tableBody.innerHTML = '';
+        const bookings = getBookings().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        if (bookings.length === 0) { tableBody.innerHTML = '<tr><td colspan="8" class="text-center py-4">ยังไม่มีข้อมูลการจอง</td></tr>'; } 
+        else { bookings.forEach(b => { tableBody.innerHTML += `<tr class="border-b hover:bg-gray-50"><td class="py-2 px-3 font-bold">${b.tableNumber}</td><td class="py-2 px-3">${b.name}</td><td class="py-2 px-3">${b.phone}</td><td class="py-2 px-3">${b.date}</td><td class="py-2 px-3">${b.time}</td><td class="py-2 px-3 text-center">${b.adults}</td><td class="py-2 px-3 text-center">${b.children}</td><td class="py-2 px-3">${b.bookedBy || 'N/A'}</td></tr>`; }); }
+    }
+    
+    // --- Back to Home Buttons & Reset ---
+    [backToHomeFromBookingBtn, backToHomeFromConfBtn, backToHomeFromAdminBtn, backToHomeFromHistoryBtn].forEach(btn => {
+        if(btn) btn.addEventListener('click', () => { showPage('home'); });
+    });
+    function resetBookingFlow() {
+        document.getElementById('email').value = ''; 
+        document.getElementById('special-requests').value = '';
+        adultsInput.value = 2; 
+        childrenInput.value = 0;
+        initializeAppDateAndTime();
+        step1.style.display = 'block'; 
+        step2.style.display = 'none';
+        progressBar.style.width = '33%';
+    }
+
+    // --- Initial App Setup ---
+    function initializeAppDateAndTime() {
+        const today = new Date();
+        const todayString = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+        dateInput.min = todayString; 
+        dateInput.value = todayString;
+        timeInput.value = "18:00";
+    }
+    function generateTimeSlots() { timeInput.innerHTML = ''; const startTime = 11 * 60, endTime = 21 * 60, interval = 30; for (let time = startTime; time <= endTime; time += interval) { const hours = Math.floor(time / 60); const minutes = time % 60; const timeString = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`; const option = document.createElement('option'); option.value = timeString; option.textContent = timeString; timeInput.appendChild(option); } }
+    function renderLegend() { legendContainer.innerHTML = legendData.map(item => `<div class="legend-item"><div class="legend-color" style="background-color: ${item.color}; ${item.border ? `border: ${item.border};` : ''}"></div><span>${item.text}</span></div>`).join(''); }
+    function initializeApp() { 
+        initializeAppDateAndTime(); 
+        generateTimeSlots(); 
+        updateUIForAuthState(); 
+        renderLegend(); 
+        refreshBookingsBtn.addEventListener('click', loadBookings);
+        [dateInput, timeInput, adultsInput, childrenInput].forEach(input => { input.addEventListener('change', renderTableMap); });
+    }
+
+    initializeApp();
+});
+</script>
+</body>
+</html>
